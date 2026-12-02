@@ -2,43 +2,91 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#2a1d17">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="mobile-web-app-capable" content="yes">
-  <title>Sky Express: Cats Multiplayer</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-    }
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: #1e1b18;
-      touch-action: none;
-    }
-    #game-container {
-      width: 100vw;
-      height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-    canvas {
-      display: block;
-    }
-  </style>
-  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
-  <script src="/socket.io/socket.io.js"></script>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <title>Мурр &amp; Мяу — уютная игра для двоих</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="game-container"></div>
-  <script src="main.js"></script>
+  <canvas id="game"></canvas>
+
+  <!-- Меню -->
+  <div id="menu" class="screen">
+    <div class="card">
+      <div class="logo">🐈‍⬛ <span>Мурр &amp; Мяу</span> 🐈</div>
+      <p class="sub">Уютная игра для двоих: собирайте клубки, обустраивайте дом и обнимайтесь.</p>
+
+      <label>Твоё имя
+        <input id="inName" maxlength="12" placeholder="Например, Мурзик" autocomplete="off">
+      </label>
+      <label>Код комнаты <small>(один на двоих)</small>
+        <input id="inCode" maxlength="8" placeholder="например, ЛЮБОВЬ" autocomplete="off" autocapitalize="characters">
+      </label>
+
+      <div class="pick" id="pick">
+        <button type="button" data-slot="-1" class="on">🎲 Любой</button>
+        <button type="button" data-slot="0">🐈‍⬛ Чёрный</button>
+        <button type="button" data-slot="1">🐱 Рыжий</button>
+      </div>
+
+      <button id="btnPlay" class="primary">Играть</button>
+      <div id="menuErr" class="err" hidden></div>
+      <p class="hint">Один создаёт комнату и присылает ссылку второму — после этого вы в одной игре. Прогресс сохраняется.</p>
+    </div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud" hidden>
+    <div id="topLeft">
+      <div class="chip" id="coinsChip">🧶 <b id="coinsN">0</b></div>
+      <div class="chip" id="partnerChip"><i id="dot"></i><span id="partnerTxt">…</span></div>
+    </div>
+    <div id="topRight">
+      <button class="round sm" id="btnShop" hidden title="Магазин (B)">🛒</button>
+      <button class="round sm" id="btnSound" title="Звук">🔊</button>
+    </div>
+
+    <div id="toast"></div>
+
+    <div id="joyZone"><div id="joyBase"><div id="joyKnob"></div></div></div>
+
+    <div id="actions">
+      <div id="emotes" hidden>
+        <button data-e="heart">❤️</button>
+        <button data-e="happy">😺</button>
+        <button data-e="fish">🐟</button>
+        <button data-e="sleep">💤</button>
+        <button data-e="star">✨</button>
+      </div>
+      <div class="row">
+        <button class="round" id="btnEmote" title="Эмоции">😊</button>
+        <button class="round" id="btnCall" title="Позвать (Q)">📣</button>
+      </div>
+      <div class="row">
+        <button class="round" id="btnSit" title="Сесть / встать (E)">🪑</button>
+        <button class="round big" id="btnMeow" title="Мяу! (пробел)">🐾</button>
+        <button class="round pink" id="btnHug" title="Обнять (H)">🤗</button>
+      </div>
+    </div>
+
+    <div id="shop" hidden>
+      <div class="shopHead"><b>Магазин уюта</b><button class="round sm" id="shopClose">✕</button></div>
+      <div id="shopList"></div>
+    </div>
+  </div>
+
+  <div id="fade"></div>
+  <div id="rotate"><div>📱↻<br>Поверни телефон горизонтально</div></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="art.js"></script>
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
 </body>
 </html>
