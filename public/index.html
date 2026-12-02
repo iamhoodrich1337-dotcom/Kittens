@@ -21,23 +21,19 @@
     <div class="card">
       <div class="logo">🐈‍⬛ <span>Мурр &amp; Мяу</span> 🐈</div>
       <p class="sub">Уютная игра для двоих: собирайте клубки, обустраивайте дом и обнимайтесь.</p>
-
       <label>Твоё имя
         <input id="inName" maxlength="12" placeholder="Например, Мурзик" autocomplete="off">
       </label>
       <label>Код комнаты <small>(один на двоих)</small>
         <input id="inCode" maxlength="8" placeholder="например, ЛЮБОВЬ" autocomplete="off" autocapitalize="characters">
       </label>
-
       <div class="pick" id="pick">
         <button type="button" data-slot="-1" class="on">🎲 Любой</button>
         <button type="button" data-slot="0">🐈‍⬛ Чёрный</button>
         <button type="button" data-slot="1">🐱 Рыжий</button>
       </div>
-
       <button id="btnPlay" class="primary">Играть</button>
       <div id="menuErr" class="err" hidden></div>
-      <p class="hint">Один создаёт комнату и присылает ссылку второму — после этого вы в одной игре. Прогресс сохраняется.</p>
     </div>
   </div>
 
@@ -48,12 +44,14 @@
       <div class="chip" id="partnerChip"><i id="dot"></i><span id="partnerTxt">…</span></div>
     </div>
     <div id="topRight">
+      <button class="round sm" id="btnQuest" title="Задания (J)">📜</button>
+      <button class="round sm" id="btnConsole" hidden title="Мини-игры (M)">🎮</button>
+      <button class="round sm" id="btnSky" hidden title="В небо (F)">🎈</button>
       <button class="round sm" id="btnShop" hidden title="Магазин (B)">🛒</button>
       <button class="round sm" id="btnSound" title="Звук">🔊</button>
     </div>
 
     <div id="toast"></div>
-
     <div id="joyZone"><div id="joyBase"><div id="joyKnob"></div></div></div>
 
     <div id="actions">
@@ -66,13 +64,19 @@
       </div>
       <div class="row">
         <button class="round" id="btnEmote" title="Эмоции">😊</button>
-        <button class="round" id="btnCall" title="Позвать (Q)">📣</button>
+        <button class="round" id="btnKiss" title="Поцеловать (K)">💋</button>
+        <button class="round" id="btnDance" title="Танец (V)">💃</button>
       </div>
       <div class="row">
-        <button class="round" id="btnSit" title="Сесть / встать (E)">🪑</button>
+        <button class="round" id="btnSit" title="Сесть (E)">🪑</button>
         <button class="round big" id="btnMeow" title="Мяу! (пробел)">🐾</button>
         <button class="round pink" id="btnHug" title="Обнять (H)">🤗</button>
       </div>
+    </div>
+
+    <div id="questPanel" hidden>
+      <div class="shopHead"><b>📜 Задания</b><button class="round sm" id="qClose">✕</button></div>
+      <div id="qList"></div>
     </div>
 
     <div id="shop" hidden>
@@ -87,6 +91,8 @@
   <script src="/socket.io/socket.io.js"></script>
   <script src="art.js"></script>
   <script src="audio.js"></script>
+  <script src="quests.js"></script>
+  <script src="minigames.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
