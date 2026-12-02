@@ -75,20 +75,18 @@ const Art = (() => {
     c.scale(k, k);
     ear(c, P, 0, 0, -1);
     ear(c, P, 0, 0, 1);
-    // голова
     c.beginPath(); c.arc(0, 0, 19, 0, TAU);
     fillStroke(c, P.body, OUT, 3);
-    if (P.stripe) { // полоски на лбу
+    if (P.stripe) {
       c.strokeStyle = P.stripe; c.lineWidth = 2.6; c.lineCap = 'round';
       for (const dx of [-5, 0, 5]) {
         c.beginPath(); c.moveTo(dx, -18); c.lineTo(dx * 0.7, -11); c.stroke();
       }
       c.beginPath(); c.moveTo(-18, -3); c.lineTo(-13, -2); c.moveTo(18, -3); c.lineTo(13, -2); c.stroke();
     }
-    if (P.chest) { // светлая мордочка
+    if (P.chest) {
       c.beginPath(); c.ellipse(0, 8, 10, 7, 0, 0, TAU); c.fillStyle = P.chest; c.fill();
     }
-    // глаза
     const blink = o.blink || 0;
     const happy = o.happy > 0;
     for (const ex of [-8, 8]) {
@@ -108,7 +106,6 @@ const Art = (() => {
         c.fillStyle = '#fff'; c.fill();
       }
     }
-    // нос и рот
     c.beginPath(); c.moveTo(-2.6, 5); c.lineTo(2.6, 5); c.lineTo(0, 8); c.closePath();
     fillStroke(c, P.nose, OUT, 1.4);
     c.strokeStyle = OUT; c.lineWidth = 1.5; c.lineCap = 'round';
@@ -119,12 +116,10 @@ const Art = (() => {
       c.moveTo(-4.5, 11); c.quadraticCurveTo(-2, 13.5, 0, 10.5);
       c.moveTo(4.5, 11); c.quadraticCurveTo(2, 13.5, 0, 10.5); c.stroke();
     }
-    // усы
     c.strokeStyle = P.whisk; c.lineWidth = 1.1;
     for (const s of [-1, 1]) for (const dy of [-1, 3]) {
       c.beginPath(); c.moveTo(s * 9, 8 + dy * 0.6); c.lineTo(s * 24, 6 + dy * 2.4); c.stroke();
     }
-    // ошейник
     c.beginPath(); c.moveTo(-14, 12); c.quadraticCurveTo(0, 29, 14, 12);
     c.strokeStyle = OUT; c.lineWidth = 7; c.stroke();
     c.strokeStyle = '#9a6240'; c.lineWidth = 4.2; c.stroke();
@@ -145,10 +140,8 @@ const Art = (() => {
     const sw = Math.sin(ph) * 0.62 * sp;
     const dark = P.body2 === P.body ? P.body : shade(P.body, -0.18);
     const hy = -25 - bob;
-    // дальние лапы
     leg(c, P, -13, hy, -sw, 26, dark, P.chest && P.paw !== P.body ? shade(P.paw, -0.1) : dark);
     leg(c, P, 30, hy, sw, 26, dark, P.chest && P.paw !== P.body ? shade(P.paw, -0.1) : dark);
-    // хвост
     const wag = Math.sin(t * (sp > 0.1 ? 5 : 2.6) + o.seed) * (sp > 0.1 ? 6 : 10);
     c.lineCap = 'round';
     c.beginPath(); c.moveTo(-30, -36 - bob);
@@ -159,7 +152,6 @@ const Art = (() => {
       c.strokeStyle = P.stripe; c.lineWidth = 7.5;
       c.beginPath(); c.moveTo(-57 + wag * 0.4, -70 - bob + wag * 0.3); c.lineTo(-56 + wag * 0.4, -78 - bob + wag * 0.3); c.stroke();
     }
-    // тело
     c.beginPath(); c.ellipse(0, -34 - bob, 37, 21, 0, 0, TAU);
     fillStroke(c, P.body, OUT, 3);
     if (P.chest) {
@@ -173,7 +165,6 @@ const Art = (() => {
         c.beginPath(); c.moveTo(x, -53 - bob + Math.abs(x) * 0.04); c.quadraticCurveTo(x + 3, -46 - bob, x + 1, -40 - bob); c.stroke();
       }
     }
-    // ближние лапы
     leg(c, P, -23, hy, sw, 26, P.body, P.paw);
     leg(c, P, 21, hy, -sw, 26, P.body, P.paw);
     head(c, P, 37, -57 - bob, 1, o);
@@ -183,15 +174,12 @@ const Art = (() => {
     const t = o.t;
     const br = Math.sin(t * 2) * 1.1;
     const wag = Math.sin(t * 2.4 + o.seed) * 6;
-    // хвост на полу
     c.lineCap = 'round';
     c.beginPath(); c.moveTo(-20, -8);
     c.bezierCurveTo(-48, -2, -62, -12, -52 + wag * 0.3, -30 + wag * 0.4);
     c.strokeStyle = OUT; c.lineWidth = 12; c.stroke();
     c.strokeStyle = P.body; c.lineWidth = 7.5; c.stroke();
-    // бедро
     c.beginPath(); c.ellipse(-8, -19, 25, 19, 0, 0, TAU); fillStroke(c, P.body, OUT, 3);
-    // торс
     c.beginPath(); c.ellipse(8, -44 + br * 0.4, 23, 34, -0.12, 0, TAU); fillStroke(c, P.body, OUT, 3);
     if (P.chest) { c.beginPath(); c.ellipse(15, -40, 10, 21, -0.1, 0, TAU); c.fillStyle = P.chest; c.fill(); }
     else { c.beginPath(); c.ellipse(14, -38, 9, 19, -0.1, 0, TAU); c.fillStyle = P.body2; c.fill(); }
@@ -199,7 +187,6 @@ const Art = (() => {
       c.strokeStyle = P.stripe; c.lineWidth = 3.2;
       for (const y of [-58, -46, -34]) { c.beginPath(); c.moveTo(-14, y); c.quadraticCurveTo(-9, y + 2, -6, y + 7); c.stroke(); }
     }
-    // передние лапы
     leg(c, P, 10, -32, 0, 30, P.body, P.paw);
     leg(c, P, 25, -32, 0, 30, P.body, P.paw);
     head(c, P, 14, -86 + br, 1.08, o);
@@ -213,7 +200,6 @@ const Art = (() => {
     return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
   }
 
-  /** o: {x,y,slot,facing,t,walk,phase,sitting,blink,happy,meow,seed,scale} */
   function drawCat(c, o) {
     const P = PAL[o.slot] || PAL[0];
     const sc = o.scale || 1;
@@ -322,7 +308,6 @@ const Art = (() => {
     c.scale(2, 2);
     const rnd = mulberry(7);
 
-    // дальние холмы
     c.fillStyle = '#a3d4a0';
     c.beginPath(); c.moveTo(0, 250); c.bezierCurveTo(150, 190, 300, 235, 450, 215);
     c.bezierCurveTo(600, 195, 760, 240, 960, 205); c.lineTo(960, 300); c.lineTo(0, 300); c.fill();
@@ -330,7 +315,6 @@ const Art = (() => {
     c.beginPath(); c.moveTo(0, 275); c.bezierCurveTo(200, 235, 330, 280, 520, 252);
     c.bezierCurveTo(700, 228, 820, 270, 960, 250); c.lineTo(960, 320); c.lineTo(0, 320); c.fill();
 
-    // деревья на заднем плане
     const tree = (x, y, s) => {
       c.fillStyle = '#7a5334'; rr(c, x - 6 * s, y - 40 * s, 12 * s, 44 * s, 4); c.fill();
       c.strokeStyle = OUT; c.lineWidth = 2; c.stroke();
@@ -340,12 +324,10 @@ const Art = (() => {
     };
     tree(70, 290, 1.25); tree(210, 278, 0.9); tree(430, 272, 0.8); tree(660, 276, 0.95);
 
-    // земля
     const g = c.createLinearGradient(0, 285, 0, H);
     g.addColorStop(0, '#86cf7c'); g.addColorStop(1, '#5aa55b');
     c.fillStyle = g; c.fillRect(0, 285, W, H - 285);
 
-    // дорожка к дому
     c.fillStyle = '#e4c892';
     c.beginPath(); c.moveTo(760, 338); c.lineTo(905, 338); c.lineTo(960, 470); c.lineTo(520, 470);
     c.bezierCurveTo(640, 430, 720, 380, 760, 338); c.closePath(); c.fill();
@@ -354,7 +336,6 @@ const Art = (() => {
       c.beginPath(); c.ellipse(560 + rnd() * 380, 380 + rnd() * 85, 5 + rnd() * 6, 2.6 + rnd() * 2, 0, 0, TAU); c.fill();
     }
 
-    // забор
     c.fillStyle = '#f3e6c8';
     const fy = 288;
     for (let x = 0; x < 740; x += 38) {
@@ -365,27 +346,22 @@ const Art = (() => {
     rr(c, 0, fy - 28, 740, 8, 3); fillStroke(c, '#e7d6b0', OUT, 2);
     rr(c, 0, fy - 8, 740, 8, 3); fillStroke(c, '#e7d6b0', OUT, 2);
 
-    // домик справа
     c.fillStyle = '#f7dfb3'; rr(c, 770, 150, 200, 195, 6); fillStroke(c, '#f7dfb3', OUT, 3);
     c.beginPath(); c.moveTo(745, 160); c.lineTo(865, 70); c.lineTo(985, 160); c.closePath();
     fillStroke(c, '#c8553d', OUT, 3);
     c.strokeStyle = '#a8412d'; c.lineWidth = 2;
     for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(745 + i * 12, 160 - i * 22); c.lineTo(985 - i * 12, 160 - i * 22); c.stroke(); }
-    // окно
     rr(c, 790, 200, 56, 50, 5); fillStroke(c, '#ffe9a8', OUT, 3);
     c.strokeStyle = OUT; c.lineWidth = 2.4;
     c.beginPath(); c.moveTo(818, 200); c.lineTo(818, 250); c.moveTo(790, 225); c.lineTo(846, 225); c.stroke();
     rr(c, 784, 250, 68, 8, 3); fillStroke(c, '#8a5a3b', OUT, 2);
-    // дверь
     rr(c, 852, 262, 54, 72, 6); fillStroke(c, '#8a5a3b', OUT, 3);
     c.strokeStyle = '#6f4529'; c.lineWidth = 2;
     c.beginPath(); c.moveTo(879, 266); c.lineTo(879, 332); c.stroke();
     c.beginPath(); c.arc(895, 300, 3.4, 0, TAU); c.fillStyle = '#f4c542'; c.fill();
     c.fillStyle = '#c9a36a'; rr(c, 845, 334, 68, 8, 3); c.fill();
-    // кошачья дверца
     rr(c, 858, 314, 18, 18, 5); fillStroke(c, '#5a3920', OUT, 2);
 
-    // цветы и травинки
     const flowerCols = ['#ff8fb1', '#ffd166', '#fff', '#c9a7ff', '#ff9f6e'];
     for (let i = 0; i < 70; i++) {
       const x = rnd() * 900 + 20, y = 305 + rnd() * 215;
@@ -400,7 +376,6 @@ const Art = (() => {
         c.beginPath(); c.arc(x, y - 12, 2.2, 0, TAU); c.fillStyle = '#ffd34d'; c.fill();
       }
     }
-    // почтовый ящик
     c.fillStyle = '#7a5334'; c.fillRect(34, 330, 7, 40);
     rr(c, 22, 312, 34, 22, 6); fillStroke(c, '#4a86c5', OUT, 2.4);
     c.fillStyle = '#e0453a'; c.fillRect(54, 306, 4, 14);
@@ -416,16 +391,13 @@ const Art = (() => {
     c.scale(2, 2);
     const rnd = mulberry(21);
 
-    // стена с полосками
     c.fillStyle = '#f3dcb4'; c.fillRect(0, 0, W, 340);
     c.fillStyle = '#eed2a3';
     for (let x = 0; x < W; x += 48) c.fillRect(x, 0, 24, 300);
-    // панель
     c.fillStyle = '#b98558'; c.fillRect(0, 288, W, 56);
     c.fillStyle = '#a2714a';
     for (let x = 0; x < W; x += 80) { rr(c, x + 8, 296, 64, 40, 4); c.fill(); }
     c.fillStyle = '#d8a974'; c.fillRect(0, 282, W, 8);
-    // пол
     const fg = c.createLinearGradient(0, 344, 0, H);
     fg.addColorStop(0, '#c88d5a'); fg.addColorStop(1, '#a8703f');
     c.fillStyle = fg; c.fillRect(0, 344, W, H - 344);
@@ -437,7 +409,6 @@ const Art = (() => {
     }
     c.fillStyle = '#7d4f2c'; c.fillRect(0, 340, W, 6);
 
-    // окно: вырезаем «дырку», чтобы видеть небо, нарисованное под этим слоем
     c.save(); c.globalCompositeOperation = 'destination-out';
     rr(c, 545, 70, 150, 160, 10); c.fill(); c.restore();
     rr(c, 545, 70, 150, 160, 10); c.strokeStyle = '#7d4f2c'; c.lineWidth = 9; c.stroke();
@@ -445,7 +416,6 @@ const Art = (() => {
     c.strokeStyle = '#7d4f2c'; c.lineWidth = 6;
     c.beginPath(); c.moveTo(620, 72); c.lineTo(620, 228); c.moveTo(547, 150); c.lineTo(693, 150); c.stroke();
     rr(c, 530, 228, 180, 12, 4); fillStroke(c, '#a2714a', OUT, 2.2);
-    // шторы
     for (const [x, s] of [[520, 1], [720, -1]]) {
       c.beginPath(); c.moveTo(x, 60); c.lineTo(x + s * 38, 60); c.quadraticCurveTo(x + s * 46, 150, x + s * 30, 238);
       c.lineTo(x, 238); c.closePath(); fillStroke(c, '#e58b7a', OUT, 2.4);
@@ -454,7 +424,6 @@ const Art = (() => {
     }
     c.fillStyle = '#7d4f2c'; rr(c, 505, 52, 230, 9, 4); c.fill();
 
-    // книжный шкаф
     rr(c, 250, 56, 200, 232, 6); fillStroke(c, '#9a6a42', OUT, 3);
     const bookCols = ['#c0504d', '#4f81bd', '#f2b84b', '#6aa56a', '#8e6bb3', '#e07a5f', '#3d8f8f'];
     for (let r = 0; r < 3; r++) {
@@ -471,24 +440,20 @@ const Art = (() => {
       }
       c.fillStyle = '#9a6a42'; c.fillRect(256, y + 66, 188, 6);
     }
-    // горшок на шкафу
     c.beginPath(); c.moveTo(380, 56); c.lineTo(424, 56); c.lineTo(418, 30); c.lineTo(386, 30); c.closePath();
     fillStroke(c, '#c9794a', OUT, 2);
 
-    // дверь на улицу
     rr(c, 38, 170, 84, 175, 8); fillStroke(c, '#8a5a3b', OUT, 3.4);
     rr(c, 50, 184, 60, 70, 6); c.fillStyle = '#74492d'; c.fill();
     rr(c, 50, 264, 60, 70, 6); c.fillStyle = '#74492d'; c.fill();
     c.beginPath(); c.arc(106, 280, 4.2, 0, TAU); fillStroke(c, '#f4c542', OUT, 1.6);
     c.fillStyle = '#6a4228'; c.fillRect(30, 340, 100, 8);
-    // коврик у двери
     c.beginPath(); c.ellipse(80, 372, 48, 12, 0, 0, TAU); fillStroke(c, '#7b9ec9', OUT, 2.4);
     c.beginPath(); c.ellipse(80, 372, 32, 7, 0, 0, TAU); c.strokeStyle = '#d7e6f7'; c.lineWidth = 2; c.stroke();
 
     return cv;
   }
 
-  /** Небо в окне дома (рисуется ПОД запечённым слоем). */
   function windowSky(c, sky, t, night) {
     c.save();
     rr(c, 545, 70, 150, 160, 10); c.clip();
@@ -626,16 +591,39 @@ const Art = (() => {
       rr(c, -42, -100, 84, 58, 8); c.strokeStyle = OUT; c.lineWidth = 2.4; c.stroke();
       c.restore();
     },
+    bookshelf(c) {
+      c.save(); c.translate(80, 300);
+      rr(c, -30, -100, 60, 100, 4); fillStroke(c, '#8b5a2b', OUT, 2);
+      c.restore();
+    },
+    piano(c) {
+      c.save(); c.translate(760, 460);
+      rr(c, -50, -40, 100, 40, 4); fillStroke(c, '#222', OUT, 2);
+      c.fillStyle = '#fff'; c.fillRect(-40, -30, 80, 10);
+      c.fillStyle = '#000'; for(let i=-35; i<40; i+=10) c.fillRect(i, -30, 4, 6);
+      c.restore();
+    },
+    fireplace(c, t) {
+      c.save(); c.translate(100, 400);
+      rr(c, -40, -80, 80, 80, 8); fillStroke(c, '#777', OUT, 3);
+      c.fillStyle = '#ff7b00'; c.beginPath(); c.moveTo(-20, 0); c.quadraticCurveTo(0, -50 - Math.sin(t*10)*10, 20, 0); c.fill();
+      c.restore();
+    },
+    console(c) {
+      c.save(); c.translate(400, 450);
+      rr(c, -40, -20, 80, 20, 4); fillStroke(c, '#333', OUT, 2);
+      c.restore();
+    }
   };
 
-  /* ───────────── Небо двора ───────────── */
+  /* ───────────── Небо и NPC ───────────── */
 
   function mix(a, b, k) {
     const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
     const f = (s) => Math.round(((pa >> s) & 255) * (1 - k) + ((pb >> s) & 255) * k);
     return '#' + ((1 << 24) | (f(16) << 16) | (f(8) << 8) | f(0)).toString(16).slice(1);
   }
-  /** tod: {night, dusk} 0..1 → цвета неба */
+
   function skyColors(tod) {
     let top = '#8fd3f4', bot = '#fff3d6';
     if (tod.dusk > 0) { top = mix(top, '#7a6fc0', tod.dusk); bot = mix(bot, '#ffb27a', tod.dusk); }
@@ -649,34 +637,71 @@ const Art = (() => {
     g.addColorStop(0, sky.top); g.addColorStop(1, sky.bot);
     c.fillStyle = g; c.fillRect(0, 0, W, 300);
     if (tod.night > 0.15) {
-      for (let i = 0; i < 46; i++) {
-        const x = (i * 97) % W, y = (i * 53) % 210;
-        star(c, x, y, 1.6 + (i % 3), '#fff', tod.night * (0.45 + 0.55 * Math.sin(t * 1.6 + i)), 0);
+      for (let i = 0; i < 40; i++) {
+        const x = (i * 137) % 960;
+        const y = (i * 71) % 250;
+        c.fillStyle = `rgba(255,255,255,${0.3 + 0.5 * Math.sin(t * 2 + i)})`;
+        c.beginPath(); c.arc(x, y, 1.5, 0, TAU); c.fill();
       }
-      c.beginPath(); c.arc(790, 80, 30, 0, TAU); c.fillStyle = `rgba(255,248,215,${tod.night})`;
-      c.shadowColor = '#fff8d0'; c.shadowBlur = 30; c.fill(); c.shadowBlur = 0;
-    }
-    const day = 1 - tod.night;
-    if (day > 0.05) {
-      const rg = c.createRadialGradient(140, 90, 8, 140, 90, 110);
-      rg.addColorStop(0, `rgba(255,244,170,${0.95 * day})`); rg.addColorStop(1, 'rgba(255,244,170,0)');
-      c.fillStyle = rg; c.fillRect(0, 0, 320, 240);
-      c.beginPath(); c.arc(140, 90, 34, 0, TAU); c.fillStyle = `rgba(255,236,130,${day})`; c.fill();
-    }
-    c.fillStyle = `rgba(255,255,255,${0.9 - tod.night * 0.65})`;
-    for (const cl of clouds) {
-      const x = ((cl.x + t * cl.v) % (W + 240)) - 120;
-      c.beginPath();
-      c.ellipse(x, cl.y, 52 * cl.s, 17 * cl.s, 0, 0, TAU);
-      c.ellipse(x - 30 * cl.s, cl.y + 6 * cl.s, 34 * cl.s, 13 * cl.s, 0, 0, TAU);
-      c.ellipse(x + 32 * cl.s, cl.y + 5 * cl.s, 38 * cl.s, 14 * cl.s, 0, 0, TAU);
-      c.ellipse(x + 6 * cl.s, cl.y - 11 * cl.s, 30 * cl.s, 15 * cl.s, 0, 0, TAU);
-      c.fill();
     }
   }
 
+  function drawNPC(c, npc, t) {
+    const P = PAL[npc.slot || 1];
+    c.save();
+    c.translate(npc.x, npc.y);
+    c.fillStyle = 'rgba(0,0,0,.2)';
+    c.beginPath(); c.ellipse(0, 2, 30, 8, 0, 0, TAU); c.fill();
+    c.scale(npc.facing || 1, 1);
+    sitPose(c, P, { t, seed: npc.seed || 0, blink: 0, happy: 0, meow: 0, walk: 0, phase: 0 });
+    c.restore();
+    // Вопросик над головой
+    c.save();
+    c.font = '800 22px sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = '#ffd36b'; c.strokeStyle = '#2a1a12'; c.lineWidth = 4;
+    c.strokeText('!', npc.x, npc.y - 145 + Math.sin(t * 3) * 3);
+    c.fillText('!', npc.x, npc.y - 145 + Math.sin(t * 3) * 3);
+    c.restore();
+  }
+
+  function drawSkyScene(c, t, tod) {
+    const g = c.createLinearGradient(0, 0, 0, 540);
+    g.addColorStop(0, tod.night > 0.3 ? '#0a0e2a' : '#87ceeb');
+    g.addColorStop(0.6, tod.night > 0.3 ? '#1a2050' : '#b3e0ff');
+    g.addColorStop(1, tod.night > 0.3 ? '#2a3060' : '#e0f4ff');
+    c.fillStyle = g; c.fillRect(0, 0, 960, 540);
+    
+    if (tod.night > 0.2) {
+      for (let i = 0; i < 40; i++) {
+        const x = (i * 137) % 960, y = (i * 71) % 300;
+        const a = tod.night * (0.4 + 0.6 * Math.sin(t * 2 + i));
+        c.fillStyle = `rgba(255,255,255,${a})`;
+        c.beginPath(); c.arc(x, y, 1.5 + (i % 3) * 0.6, 0, TAU); c.fill();
+      }
+    }
+    
+    for (let i = 0; i < 8; i++) {
+      const x = ((i * 180 + t * 20) % 1200) - 120;
+      const y = 80 + ((i * 53) % 350);
+      const s = 0.6 + (i % 3) * 0.3;
+      c.fillStyle = tod.night > 0.3 ? 'rgba(150,160,200,.6)' : 'rgba(255,255,255,.85)';
+      c.beginPath();
+      c.ellipse(x, y, 60 * s, 22 * s, 0, 0, TAU);
+      c.ellipse(x + 30 * s, y - 8 * s, 40 * s, 18 * s, 0, 0, TAU);
+      c.ellipse(x - 30 * s, y - 4 * s, 35 * s, 15 * s, 0, 0, TAU);
+      c.fill();
+    }
+    
+    c.fillStyle = tod.night > 0.3 ? 'rgba(120,130,170,.9)' : 'rgba(255,255,255,.95)';
+    c.beginPath(); c.ellipse(480, 530, 520, 60, 0, 0, TAU); c.fill();
+    c.strokeStyle = 'rgba(255,150,200,.4)'; c.lineWidth = 8;
+    c.beginPath(); c.arc(480, 480, 340, Math.PI, 0); c.stroke();
+  }
+
   return {
-    W, H, TAU, drawCat, drawYarn, drawFish, heart, star, butterfly, rr,
-    bakeYard, bakeHome, windowSky, drawSky, skyColors, D, YARN_COLORS,
+    W, H, TAU, rr, heart, star, butterfly,
+    drawCat, drawYarn, drawFish, drawNPC, drawSkyScene,
+    skyColors, drawSky, windowSky, bakeYard, bakeHome, D
   };
 })();
