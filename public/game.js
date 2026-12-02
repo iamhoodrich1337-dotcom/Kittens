@@ -23,8 +23,7 @@
   /* ───────────── Состояние ───────────── */
   const S = {
     joined: false, me: -1, scene: 'yard', players: {}, yarns: new Map(), fish: null,
-    big: null, bigP: 0, coins: 0, collected: 0, hugs: 0, decor: {}, shop: {}, code: '',
-    skyMode: false
+    big: null, bigP: 0, coins: 0, collected: 0, hugs: 0, decor: {}, shop: {}, code: ''
   };
   window.__S = S;
 
@@ -113,22 +112,34 @@
     S.fish = st.fish;
     S.big = st.big;
     S.bigP = st.bigProgress || 0;
-    S.coins = st.coins; S.collected = st.collected; S.hugs = st.hugs;
-    S.decor = st.decor || {};
-    S.shop = st.shop || {};
-    S.code = st.code;
-    S.scene = me().scene;
+    
+    // Восстановление клубков
+    const localBackup = parseInt(store.get('mm_coins_' + st.code, '0'), 10);
+    if (st.coins === 0 && localBackup > 0) {
+        S.coins = localBackup;
+        socket.emit('questClaim', { reward: localBackup });
+    } else {
+        S.coins = st.coins;
+        store.set('mm_coins_' + st.code, st.coins);
+    }
+
+    S.collected = st.collected; S.hugs = st.hugs;
+    S.decor = st.decor || {}; S.shop = st.shop || {};
+    S.code = st.code; S.scene = me().scene;
+    
     S.joined = true;
     pending.clear();
     particles.length = 0;
-    $('menu').hidden = true;
-    $('hud').hidden = false;
+    
+    $('menu').hidden = true; $('hud').hidden = false;
     setCoins(S.coins, false);
     updatePartnerChip();
     updateSceneUI();
     renderShop();
+    
     try { history.replaceState(null, '', '?room=' + encodeURIComponent(S.code)); } catch (_) { /* ignore */ }
     if (window.Quests) Quests.load(S.code);
+    
     if (!store.get('mm_tut', '')) {
       store.set('mm_tut', '1');
       toast('Собирай клубки 🧶 — счёт общий на двоих', 4500);
@@ -189,6 +200,7 @@
       else if (S.fish && S.fish.id === d.id) S.fish = null;
       S.collected = d.collected;
       setCoins(d.coins, true);
+      store.set('mm_coins_' + S.code, d.coins);
       if (S.scene === 'yard') {
         burst(d.x, d.y - 18, 'star', d.kind === 'fish' ? 14 : 7);
         floatText(d.x, d.y - 40, '+' + d.value, d.kind === 'fish' ? '#8fe0ff' : '#ffe27a');
@@ -201,6 +213,7 @@
     socket.on('bought', (d) => {
       S.decor = d.decor;
       setCoins(d.coins, false);
+      store.set('mm_coins_' + S.code, d.coins);
       const item = S.shop[d.id];
       const who = S.players[d.by];
       toast(`${item ? item.icon + ' ' + item.name : 'Покупка'} — ${d.by === S.me ? 'куплено!' : 'куплено партнёром'}`);
@@ -210,6 +223,8 @@
       updateTopButtons();
       if (window.Quests) Quests.track('buy');
     });
+
+    socket.on('coinsUpdate', (d) => { setCoins(d.coins, true); store.set('mm_coins_' + S.code, d.coins); });
 
     socket.on('emote', (d) => {
       const p = S.players[d.id];
@@ -239,6 +254,7 @@
         if (d.bonus) floatText(d.x, d.y - 110, '+' + d.bonus, '#ff8fb1', 28);
       }
       if (d.bonus) setCoins(d.coins, true);
+      store.set('mm_coins_' + S.code, d.coins);
       toast(d.bonus ? '🤗 Обнимашки! +' + d.bonus + ' 🧶' : '🤗 Обнимашки!', 2000);
       vibrate([30, 40, 30]);
       if (window.Quests) Quests.track('hug');
@@ -429,15 +445,8 @@
   function toggleSky() {
     Sound.init();
     if (!S.decor.balloon) return;
-    S.skyMode = !S.skyMode;
-    if (S.skyMode) {
-      if (window.Quests) Quests.track('sky');
-      toast('🎈 Летим в небесный сад!', 2200);
-      Sound.win();
-    } else {
-      toast('🌳 Возвращаемся на землю', 1800);
-    }
-    updateSceneUI();
+    send('flySky'); 
+    if (window.Quests) Quests.track('sky');
   }
 
   /* ───────────── Взаимодействие с мебелью ───────────── */
@@ -513,7 +522,7 @@
       const btn = document.createElement('button');
       btn.textContent = Quests.canClaim(q) ? `✓ +${q.reward}` : `${pr}/${q.goal}`;
       btn.disabled = !Quests.canClaim(q);
-      btn.onclick = () => { const r = Quests.claim(q.id); if (r) { S.coins += r; setCoins(S.coins, true); Sound.buy(); } };
+      btn.onclick = () => { const r = Quests.claim(q.id); if (r) { send('questClaim', { reward: r }); Sound.buy(); } };
       row.appendChild(btn);
       list.appendChild(row);
     });
@@ -534,7 +543,6 @@
     else if (c === 'KeyE') { const m = me(); if (m) setSit(!m.sitting); }
     else if (c === 'KeyH') doHug();
     else if (c === 'KeyK') doKiss();
-    else if (c === 'KeyC') doCuddle(); // Note: doCuddle was in old code, we use doKiss
     else if (c === 'KeyV') doDance();
     else if (c === 'KeyF') toggleSky();
     else if (c === 'KeyJ') { $('btnQuest').click(); }
@@ -900,6 +908,17 @@
       const k = Math.min(1, tod.night + tod.dusk * 0.6);
       g.addColorStop(0, `rgba(255,205,120,${0.5 * k})`); g.addColorStop(1, 'rgba(255,205,120,0)');
       ctx.fillStyle = g; ctx.fillRect(560, 0, 400, H);
+    }
+    if (!home && tod.night > 0.25) {
+      for (let i = 0; i < 18; i++) {
+        const x = (i * 131 + Math.sin(t * 0.4 + i) * 40 + 960) % 960;
+        const y = 320 + ((i * 53) % 190) + Math.sin(t * 0.8 + i * 1.7) * 16;
+        const a = (0.4 + 0.6 * Math.sin(t * 2 + i * 2)) * tod.night;
+        if (a < 0.02) continue;
+        const g = ctx.createRadialGradient(x, y, 0, x, y, 12);
+        g.addColorStop(0, `rgba(255,246,150,${a})`); g.addColorStop(1, 'rgba(255,246,150,0)');
+        ctx.fillStyle = g; ctx.fillRect(x - 12, y - 12, 24, 24);
+      }
     }
     ctx.restore();
   }
