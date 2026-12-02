@@ -1,17 +1,13 @@
 {
-  "name": "murr-and-meow",
+  "name": "kittens-game",
   "version": "2.0.0",
-  "description": "Уютная кооперативная игра для двоих: два кота, общий дом и клубки",
+  "description": "Cozy multiplayer game for two",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js"
+    "start": "node server.js"
   },
   "dependencies": {
-    "express": "^4.19.2",
-    "socket.io": "^4.7.5"
-  },
-  "engines": {
-    "node": ">=18.0.0"
+    "express": "^4.18.2",
+    "socket.io": "^4.7.2"
   }
 }
