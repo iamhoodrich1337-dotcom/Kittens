@@ -26,15 +26,13 @@ let cats = {};
 let yarns = {};
 let score = 0;
 let inCozyRoom = false;
+let hasCatsTexture = false;
 
-// UI элементы
 let scoreText;
 let cozyBtnContainer;
 let simsControlsContainer;
-let bgImage;
 let cozyRoomOverlay;
 
-// Виртуальный джойстик
 let joystick = {
   active: false,
   startX: 0,
@@ -47,36 +45,45 @@ let joystick = {
 };
 
 function preload() {
-  // Загружаем прикрепленную картинку целиком
-  this.load.image('cats_image', 'cats.JPG');
+  this.load.image('cats_image', 'cats.jpg');
+
+  this.load.on('filecomplete-image-cats_image', () => {
+    hasCatsTexture = true;
+  });
+
+  this.load.on('loaderror', (file) => {
+    if (file.key === 'cats_image') {
+      console.error('Не удалось загрузить public/cats.jpg');
+      hasCatsTexture = false;
+    }
+  });
 }
 
 function create() {
   const scene = this;
   socket = io();
 
-  // 1. Фон комнаты (используем ту же картинку на заднем плане с легким затемнением)
-  bgImage = this.add.image(512, 300, 'cats_image').setDisplaySize(1024, 600).setAlpha(0.35);
+  // Игровой фон (небо/арена полёта с мягкими облаками и горизонтом)
+  drawSkyArena(this);
 
-  // Оверлей для режима Sims ("Уютная комната" вид сверху)
-  cozyRoomOverlay = this.add.graphics();
-  cozyRoomOverlay.fillStyle(0x2c1e16, 0.92);
+  // Оверлей для режима "Уютная комната" (вид сверху)
+  cozyRoomOverlay = this.add.graphics().setDepth(5);
+  cozyRoomOverlay.fillStyle(0x2b1d14, 0.96);
   cozyRoomOverlay.fillRect(0, 0, 1024, 600);
-  // Рисуем уютный ковер в центре комнаты
-  cozyRoomOverlay.fillStyle(0x8e44ad, 0.4);
-  cozyRoomOverlay.fillEllipse(512, 320, 650, 380);
-  cozyRoomOverlay.lineStyle(6, 0xf1c40f, 0.6);
-  cozyRoomOverlay.strokeEllipse(512, 320, 650, 380);
+  cozyRoomOverlay.fillStyle(0x4a3222, 1);
+  cozyRoomOverlay.fillRoundedRect(90, 70, 844, 460, 24);
+  cozyRoomOverlay.fillStyle(0x7d3c98, 0.55);
+  cozyRoomOverlay.fillEllipse(512, 310, 560, 300);
+  cozyRoomOverlay.lineStyle(5, 0xf1c40f, 0.7);
+  cozyRoomOverlay.strokeEllipse(512, 310, 560, 300);
   cozyRoomOverlay.setVisible(false);
 
-  // 2. Создаем графику для виртуального джойстика
-  joystick.base = this.add.circle(0, 0, 55, 0xffffff, 0.15).setStrokeStyle(2, 0xffffff, 0.4).setVisible(false).setDepth(100);
-  joystick.thumb = this.add.circle(0, 0, 25, 0xf1c40f, 0.6).setVisible(false).setDepth(101);
+  // Виртуальный джойстик
+  joystick.base = this.add.circle(0, 0, 55, 0xffffff, 0.15).setStrokeStyle(2, 0xffffff, 0.45).setVisible(false).setDepth(100);
+  joystick.thumb = this.add.circle(0, 0, 25, 0xf1c40f, 0.7).setVisible(false).setDepth(101);
 
-  // Обработка касаний экрана (мультитач для телефона)
   this.input.on('pointerdown', (pointer) => {
-    // Игнорируем нажатия по кнопкам интерфейса
-    if (pointer.y < 90 && pointer.x > 750) return;
+    if (pointer.y < 85 && pointer.x > 740) return;
     if (inCozyRoom && pointer.y > 500) return;
 
     joystick.active = true;
@@ -120,25 +127,16 @@ function create() {
     joystick.vector.set(0, 0);
   });
 
-  // 3. Интерфейс в стиле скриншота (Правый нижний угол: SCORE)
   createScoreUI(this);
-
-  // 4. Кнопка "Уютная комната" (появляется при сборе >= 5 клубков)
   createCozyRoomButton(this);
-
-  // 5. Панель действий Sims (Сидеть / Мурчать / Выйти)
   createSimsControls(this);
 
-  // 6. Сетевые события Socket.io
   socket.on('init', (data) => {
     myId = data.id;
     score = data.score;
     updateScoreDisplay();
 
-    // Спавним всех игроков
     Object.values(data.players).forEach(p => spawnCat(scene, p));
-
-    // Спавним клубки
     data.yarnBalls.forEach(y => spawnYarnGraphic(scene, y));
   });
 
@@ -171,7 +169,6 @@ function create() {
       inCozyRoom = data.inCozyRoom;
       cozyRoomOverlay.setVisible(inCozyRoom);
       simsControlsContainer.setVisible(inCozyRoom);
-      // Прячем клубки в уютной комнате
       Object.values(yarns).forEach(y => y.setVisible(!inCozyRoom));
     }
   });
@@ -182,8 +179,10 @@ function create() {
 
     if (data.action === 'sit') {
       catObj.isSitting = data.value;
-      // При сидении кот прижимается к полу
-      catObj.sprite.setScale(catObj.baseScaleX, data.value ? catObj.baseScaleY * 0.82 : catObj.baseScaleY);
+      catObj.sprite.setScale(
+        catObj.baseScaleX,
+        data.value ? catObj.baseScaleY * 0.82 : catObj.baseScaleY
+      );
     } else if (data.action === 'purr') {
       triggerPurrEffect(scene, catObj);
     }
@@ -192,30 +191,39 @@ function create() {
   socket.on('playerLeft', (id) => {
     if (cats[id]) {
       cats[id].container.destroy();
+      if (cats[id].maskShape) cats[id].maskShape.destroy();
       delete cats[id];
     }
   });
 }
 
+function drawSkyArena(scene) {
+  const g = scene.add.graphics().setDepth(0);
+  g.fillGradientStyle(0x1b263b, 0x1b263b, 0x415a77, 0x415a77, 1);
+  g.fillRect(0, 0, 1024, 600);
+
+  // Мягкие облака
+  g.fillStyle(0xe0e1dd, 0.14);
+  g.fillEllipse(200, 140, 220, 65);
+  g.fillEllipse(780, 180, 260, 75);
+  g.fillEllipse(520, 460, 300, 80);
+}
+
 function update(time, delta) {
   const dt = delta / 1000;
-  const speed = 280;
+  const speed = 290;
 
   Object.values(cats).forEach(catObj => {
     const isMe = catObj.id === myId;
 
     if (isMe) {
-      // Движение локального игрока от виртуального джойстика
       if (!catObj.isSitting && (Math.abs(joystick.vector.x) > 0.05 || Math.abs(joystick.vector.y) > 0.05)) {
         catObj.container.x += joystick.vector.x * speed * dt;
         catObj.container.y += joystick.vector.y * speed * dt;
 
-        // Ограничение экраном
-        catObj.container.x = Phaser.Math.Clamp(catObj.container.x, 70, 954);
-        catObj.container.y = Phaser.Math.Clamp(catObj.container.y, 90, 520);
+        catObj.container.x = Phaser.Math.Clamp(catObj.container.x, 90, 934);
+        catObj.container.y = Phaser.Math.Clamp(catObj.container.y, 110, 500);
 
-        // Плавное отзеркаливание (flipX)
-        // Черный кот изначально смотрит вправо, рыжий влево
         if (catObj.type === 'black_cat') {
           if (joystick.vector.x < -0.1) catObj.sprite.setFlipX(true);
           if (joystick.vector.x > 0.1) catObj.sprite.setFlipX(false);
@@ -224,89 +232,97 @@ function update(time, delta) {
           if (joystick.vector.x < -0.1) catObj.sprite.setFlipX(false);
         }
 
-        // Наклон в сторону полета
-        catObj.targetAngle = joystick.vector.x * 18;
+        catObj.targetAngle = joystick.vector.x * 16;
       } else {
         catObj.targetAngle = 0;
       }
 
-      // Проверка столкновения с клубками (только вне уютной комнаты)
       if (!inCozyRoom) {
         Object.keys(yarns).forEach(yarnId => {
           const yarn = yarns[yarnId];
           const dist = Phaser.Math.Distance.Between(catObj.container.x, catObj.container.y, yarn.x, yarn.y);
           if (dist < 65) {
             socket.emit('collectYarn', yarnId);
-            // Локально сразу удаляем, чтобы не дублировать запрос
             yarn.destroy();
             delete yarns[yarnId];
           }
         });
       }
 
-      // Отправка координат на сервер
       socket.emit('playerMove', {
         x: catObj.container.x,
         y: catObj.container.y,
         flipX: catObj.sprite.flipX,
         angle: catObj.targetAngle
       });
-
     } else {
-      // Плавная интерполяция другого игрока
-      catObj.container.x = Phaser.Math.Linear(catObj.container.x, catObj.targetX, 0.2);
-      catObj.container.y = Phaser.Math.Linear(catObj.container.y, catObj.targetY, 0.2);
+      catObj.container.x = Phaser.Math.Linear(catObj.container.x, catObj.targetX, 0.22);
+      catObj.container.y = Phaser.Math.Linear(catObj.container.y, catObj.targetY, 0.22);
     }
 
-    // Механика "Парения/Полет": синусоидальное покачивание + плавный наклон
     catObj.sprite.angle = Phaser.Math.Linear(catObj.sprite.angle, catObj.targetAngle, 0.15);
 
     if (!catObj.isSitting) {
       const hoverOffset = Math.sin(time * 0.005 + catObj.phase) * 8;
       catObj.sprite.y = hoverOffset;
     } else {
-      catObj.sprite.y = 12;
+      catObj.sprite.y = 10;
+    }
+
+    // Держим геометрическую маску синхронно с кошкой
+    if (catObj.maskShape) {
+      catObj.maskShape.setPosition(catObj.container.x, catObj.container.y + catObj.sprite.y);
+      catObj.maskShape.setAngle(catObj.sprite.angle);
     }
   });
 }
 
-// --- ФУНКЦИИ СОЗДАНИЯ ОБЪЕКТОВ ---
-
 function spawnCat(scene, data) {
   if (cats[data.id]) return;
 
-  const tex = scene.textures.get('cats_image').getSourceImage();
-  const fullW = tex.width;
-  const fullH = tex.height;
-  const halfW = fullW / 2;
-
   const container = scene.add.container(data.x, data.y).setDepth(20);
-  const sprite = scene.add.sprite(0, 0, 'cats_image');
+  let sprite;
+  let maskShape = null;
+  const scaleFactor = 0.34;
 
-  // ОБРЕЗКА ЧЕРЕЗ setCrop() ПО УСЛОВИЮ:
-  // Левая половина (0 .. halfW) -> Черный кот
-  // Правая половина (halfW .. fullW) -> Рыжий кот
-  if (data.type === 'black_cat') {
-    sprite.setCrop(0, 0, halfW, fullH);
-    // Смещаем центр спрайта, чтобы обрезанный кот был ровно в центре контейнера
-    sprite.setOrigin(0.25, 0.55);
+  if (hasCatsTexture) {
+    const tex = scene.textures.get('cats_image').getSourceImage();
+    const fullW = tex.width;
+    const fullH = tex.height;
+    const halfW = Math.floor(fullW / 2);
+
+    sprite = scene.add.sprite(0, 0, 'cats_image');
+
+    if (data.type === 'black_cat') {
+      sprite.setCrop(0, 0, halfW, fullH);
+      // Центрируем область левого кота
+      sprite.setPosition(halfW * 0.22 * scaleFactor, 0);
+    } else {
+      sprite.setCrop(halfW, 0, fullW - halfW, fullH);
+      // Центрируем область правого кота
+      sprite.setPosition(-halfW * 0.22 * scaleFactor, 0);
+    }
+
+    sprite.setScale(scaleFactor);
+
+    // Овальная маска вокруг кота, чтобы не торчали прямоугольные края комнаты
+    maskShape = scene.make.graphics({ x: data.x, y: data.y, add: false });
+    maskShape.fillStyle(0xffffff);
+    maskShape.fillEllipse(0, 0, 125, 145);
+    const mask = maskShape.createGeometryMask();
+    sprite.setMask(mask);
   } else {
-    sprite.setCrop(halfW, 0, halfW, fullH);
-    sprite.setOrigin(0.75, 0.55);
+    sprite = scene.add.circle(0, 0, 34, data.type === 'black_cat' ? 0x222222 : 0xe67e22);
+    sprite.setFlipX = () => {};
   }
 
-  // Масштабируем под размер экрана игры
-  const scaleFactor = 0.36;
-  sprite.setScale(scaleFactor);
-
-  // Метка игрока над головой
   const labelText = data.id === myId ? 'ВЫ' : (data.type === 'black_cat' ? 'Игрок 1' : 'Игрок 2');
-  const label = scene.add.text(0, -85, labelText, {
+  const label = scene.add.text(0, -88, labelText, {
     fontFamily: 'monospace',
-    fontSize: '16px',
+    fontSize: '15px',
     fontStyle: 'bold',
     color: '#ffffff',
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: 'rgba(0,0,0,0.65)',
     padding: { x: 6, y: 2 }
   }).setOrigin(0.5);
 
@@ -317,6 +333,7 @@ function spawnCat(scene, data) {
     type: data.type,
     container: container,
     sprite: sprite,
+    maskShape: maskShape,
     baseScaleX: scaleFactor,
     baseScaleY: scaleFactor,
     targetX: data.x,
@@ -333,7 +350,6 @@ function spawnYarnGraphic(scene, data) {
   const container = scene.add.container(data.x, data.y).setDepth(10);
   const g = scene.add.graphics();
 
-  // Рисуем клубок пряжи (круг + нитки)
   g.fillStyle(data.color, 1);
   g.fillCircle(0, 0, 18);
   g.lineStyle(2, 0x2c1e16, 0.8);
@@ -344,13 +360,12 @@ function spawnYarnGraphic(scene, data) {
   g.moveTo(-8, 12);
   g.lineTo(10, -10);
   g.moveTo(15, 10);
-  g.lineTo(26, 18); // Хвостик нитки
+  g.lineTo(26, 18);
   g.strokePath();
 
   container.add(g);
   container.setVisible(!inCozyRoom);
 
-  // Легкая анимация пульсации клубка
   scene.tweens.add({
     targets: container,
     scale: 1.15,
@@ -361,8 +376,6 @@ function spawnYarnGraphic(scene, data) {
 
   yarns[data.id] = container;
 }
-
-// --- UI И РЕЖИМ SIMS ---
 
 function createScoreUI(scene) {
   const uiContainer = scene.add.container(860, 540).setDepth(200);
@@ -387,7 +400,6 @@ function updateScoreDisplay() {
   const formatted = String(score).padStart(4, '0');
   scoreText.setText(`SCORE: ${formatted}`);
 
-  // Если собрано 5 или больше клубков — открываем кнопку "Уютная комната"
   if (score >= 5 && cozyBtnContainer) {
     cozyBtnContainer.setVisible(true);
   }
@@ -417,7 +429,6 @@ function createCozyRoomButton(scene) {
 function createSimsControls(scene) {
   simsControlsContainer = scene.add.container(350, 545).setDepth(200).setVisible(false);
 
-  // Кнопка "Сидеть"
   const sitBg = scene.add.rectangle(-110, 0, 160, 44, 0x34495e, 0.95)
     .setStrokeStyle(2, 0xffffff)
     .setInteractive();
@@ -427,7 +438,6 @@ function createSimsControls(scene) {
     socket.emit('toggleSit');
   });
 
-  // Кнопка "Мурчать"
   const purrBg = scene.add.rectangle(80, 0, 160, 44, 0xe84393, 0.95)
     .setStrokeStyle(2, 0xffffff)
     .setInteractive();
