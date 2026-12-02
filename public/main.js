@@ -26,7 +26,6 @@ let cats = {};
 let yarns = {};
 let score = 0;
 let inCozyRoom = false;
-let hasCatsTexture = false;
 
 let scoreText;
 let cozyBtnContainer;
@@ -45,16 +44,12 @@ let joystick = {
 };
 
 function preload() {
+  // Пробуем загрузить cats.jpg; при ошибке — cats.JPG
   this.load.image('cats_image', 'cats.jpg');
-
-  this.load.on('filecomplete-image-cats_image', () => {
-    hasCatsTexture = true;
-  });
-
-  this.load.on('loaderror', (file) => {
+  this.load.once('loaderror', (file) => {
     if (file.key === 'cats_image') {
-      console.error('Не удалось загрузить public/cats.jpg');
-      hasCatsTexture = false;
+      this.load.image('cats_image', 'cats.JPG');
+      this.load.start();
     }
   });
 }
@@ -63,10 +58,8 @@ function create() {
   const scene = this;
   socket = io();
 
-  // Игровой фон (небо/арена полёта с мягкими облаками и горизонтом)
   drawSkyArena(this);
 
-  // Оверлей для режима "Уютная комната" (вид сверху)
   cozyRoomOverlay = this.add.graphics().setDepth(5);
   cozyRoomOverlay.fillStyle(0x2b1d14, 0.96);
   cozyRoomOverlay.fillRect(0, 0, 1024, 600);
@@ -78,7 +71,6 @@ function create() {
   cozyRoomOverlay.strokeEllipse(512, 310, 560, 300);
   cozyRoomOverlay.setVisible(false);
 
-  // Виртуальный джойстик
   joystick.base = this.add.circle(0, 0, 55, 0xffffff, 0.15).setStrokeStyle(2, 0xffffff, 0.45).setVisible(false).setDepth(100);
   joystick.thumb = this.add.circle(0, 0, 25, 0xf1c40f, 0.7).setVisible(false).setDepth(101);
 
@@ -202,7 +194,6 @@ function drawSkyArena(scene) {
   g.fillGradientStyle(0x1b263b, 0x1b263b, 0x415a77, 0x415a77, 1);
   g.fillRect(0, 0, 1024, 600);
 
-  // Мягкие облака
   g.fillStyle(0xe0e1dd, 0.14);
   g.fillEllipse(200, 140, 220, 65);
   g.fillEllipse(780, 180, 260, 75);
@@ -269,7 +260,6 @@ function update(time, delta) {
       catObj.sprite.y = 10;
     }
 
-    // Держим геометрическую маску синхронно с кошкой
     if (catObj.maskShape) {
       catObj.maskShape.setPosition(catObj.container.x, catObj.container.y + catObj.sprite.y);
       catObj.maskShape.setAngle(catObj.sprite.angle);
@@ -281,11 +271,13 @@ function spawnCat(scene, data) {
   if (cats[data.id]) return;
 
   const container = scene.add.container(data.x, data.y).setDepth(20);
+  const scaleFactor = 0.36;
+  const textureReady = scene.textures.exists('cats_image') && scene.textures.get('cats_image').key !== '__MISSING';
+
   let sprite;
   let maskShape = null;
-  const scaleFactor = 0.34;
 
-  if (hasCatsTexture) {
+  if (textureReady) {
     const tex = scene.textures.get('cats_image').getSourceImage();
     const fullW = tex.width;
     const fullH = tex.height;
@@ -295,29 +287,25 @@ function spawnCat(scene, data) {
 
     if (data.type === 'black_cat') {
       sprite.setCrop(0, 0, halfW, fullH);
-      // Центрируем область левого кота
-      sprite.setPosition(halfW * 0.22 * scaleFactor, 0);
+      sprite.setPosition(halfW * 0.2 * scaleFactor, 0);
     } else {
       sprite.setCrop(halfW, 0, fullW - halfW, fullH);
-      // Центрируем область правого кота
-      sprite.setPosition(-halfW * 0.22 * scaleFactor, 0);
+      sprite.setPosition(-halfW * 0.2 * scaleFactor, 0);
     }
 
     sprite.setScale(scaleFactor);
 
-    // Овальная маска вокруг кота, чтобы не торчали прямоугольные края комнаты
     maskShape = scene.make.graphics({ x: data.x, y: data.y, add: false });
     maskShape.fillStyle(0xffffff);
-    maskShape.fillEllipse(0, 0, 125, 145);
-    const mask = maskShape.createGeometryMask();
-    sprite.setMask(mask);
+    maskShape.fillEllipse(0, 0, 140, 160);
+    sprite.setMask(maskShape.createGeometryMask());
   } else {
     sprite = scene.add.circle(0, 0, 34, data.type === 'black_cat' ? 0x222222 : 0xe67e22);
     sprite.setFlipX = () => {};
   }
 
   const labelText = data.id === myId ? 'ВЫ' : (data.type === 'black_cat' ? 'Игрок 1' : 'Игрок 2');
-  const label = scene.add.text(0, -88, labelText, {
+  const label = scene.add.text(0, -95, labelText, {
     fontFamily: 'monospace',
     fontSize: '15px',
     fontStyle: 'bold',
