@@ -48,7 +48,7 @@ let joystick = {
 
 function preload() {
   // Загружаем прикрепленную картинку целиком
-  this.load.image('cats_image', 'cats.jpg');
+  this.load.image('cats_image', 'cats.JPG');
 }
 
 function create() {
