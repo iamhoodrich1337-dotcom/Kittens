@@ -27,7 +27,7 @@ const SHOP = {
   castle:   { name: 'Замок',         icon: '🏰', price: 10000 },
 };
 
-// ─── СОХРАНЕНИЕ В ФАЙЛ ───
+// ─── СОХРАНЕНИЕ В ФАЙЛ (чтобы прогресс не сбрасывался) ───
 const DATA_DIR = path.join(__dirname, 'data');
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR);
 const DB_FILE = path.join(DATA_DIR, 'rooms.json');
@@ -36,7 +36,6 @@ let rooms = {};
 if (fs.existsSync(DB_FILE)) {
   try {
     rooms = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
-    // Восстанавливаем таймеры появления клубков для загруженных комнат
     Object.values(rooms).forEach(r => { if (!r.yarnTimer) startYarnSpawner(r); });
   } catch (e) { console.error('Ошибка загрузки БД:', e); }
 }
@@ -48,25 +47,15 @@ function saveDB() {
     fs.writeFile(DB_FILE, JSON.stringify(rooms, null, 2), (err) => {
       if (err) console.error('Ошибка сохранения БД:', err);
     });
-  }, 2000); // Сохраняем не чаще раза в 2 секунды (чтобы не нагружать диск)
+  }, 2000);
 }
-// ─────────────────────────
 
 function getRoom(code) {
   if (!rooms[code]) {
-    rooms[code] = {
-      code,
-      players: {},
-      yarns: [],
-      coins: 0,
-      decor: {},
-      yarnTimer: null
-    };
+    rooms[code] = { code, players: {}, yarns: [], coins: 0, decor: {}, yarnTimer: null };
     saveDB();
   }
-  if (!rooms[code].yarnTimer) {
-    startYarnSpawner(rooms[code]);
-  }
+  if (!rooms[code].yarnTimer) startYarnSpawner(rooms[code]);
   return rooms[code];
 }
 
@@ -74,7 +63,6 @@ function startYarnSpawner(room) {
   room.yarnTimer = setInterval(() => {
     if (Object.values(room.players).filter(p => p.connected).length === 0) return;
     if (room.yarns.length >= 6) return;
-    
     const yarn = {
       id: Math.random().toString(36).substr(2, 9),
       x: 100 + Math.random() * 760,
@@ -95,18 +83,12 @@ io.on('connection', (socket) => {
     currentRoom = code;
     myId = token;
     socket.join(code);
-
     const room = getRoom(code);
     
     let slot = pref === -1 ? (Object.keys(room.players).length === 0 ? 0 : 1) : pref;
-    if (Object.values(room.players).some(p => p.slot === slot && p.connected)) {
-      slot = slot === 0 ? 1 : 0;
-    }
+    if (Object.values(room.players).some(p => p.slot === slot && p.connected)) slot = slot === 0 ? 1 : 0;
 
-    const player = {
-      id: myId, name: name || 'Котик', slot: slot, x: 480, y: 400,
-      scene: 'yard', facing: 1, connected: true
-    };
+    const player = { id: myId, name: name || 'Котик', slot: slot, x: 480, y: 400, scene: 'yard', facing: 1, connected: true };
     room.players[myId] = player;
     saveDB();
 
@@ -120,7 +102,6 @@ io.on('connection', (socket) => {
         decor: room.decor, shop: SHOP, code: room.code
       }
     });
-
     socket.to(code).emit('playerUpdate', player);
   });
 
