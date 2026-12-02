@@ -22,9 +22,16 @@ const Art = (() => {
     c.arcTo(x, y, x + w, y, r);
     c.closePath();
   }
+
   const fillStroke = (c, fill, stroke, lw) => {
-    c.fillStyle = fill; c.fill();
-    if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 3; c.lineJoin = 'round'; c.stroke(); }
+    c.fillStyle = fill; 
+    c.fill();
+    if (stroke) { 
+      c.strokeStyle = stroke; 
+      c.lineWidth = lw || 3; 
+      c.lineJoin = 'round'; 
+      c.stroke(); 
+    }
   };
 
   /* ───────────── Коты ───────────── */
@@ -61,6 +68,7 @@ const Art = (() => {
     c.lineTo(hx + side * 2, hy - 17);
     c.closePath();
     fillStroke(c, P.body, OUT, 3);
+    
     c.beginPath();
     c.moveTo(hx + side * 14, hy - 12);
     c.lineTo(hx + side * 13.5, hy - 26);
@@ -75,8 +83,10 @@ const Art = (() => {
     c.scale(k, k);
     ear(c, P, 0, 0, -1);
     ear(c, P, 0, 0, 1);
+    
     c.beginPath(); c.arc(0, 0, 19, 0, TAU);
     fillStroke(c, P.body, OUT, 3);
+    
     if (P.stripe) {
       c.strokeStyle = P.stripe; c.lineWidth = 2.6; c.lineCap = 'round';
       for (const dx of [-5, 0, 5]) {
@@ -87,6 +97,7 @@ const Art = (() => {
     if (P.chest) {
       c.beginPath(); c.ellipse(0, 8, 10, 7, 0, 0, TAU); c.fillStyle = P.chest; c.fill();
     }
+    
     const blink = o.blink || 0;
     const happy = o.happy > 0;
     for (const ex of [-8, 8]) {
@@ -106,6 +117,7 @@ const Art = (() => {
         c.fillStyle = '#fff'; c.fill();
       }
     }
+    
     c.beginPath(); c.moveTo(-2.6, 5); c.lineTo(2.6, 5); c.lineTo(0, 8); c.closePath();
     fillStroke(c, P.nose, OUT, 1.4);
     c.strokeStyle = OUT; c.lineWidth = 1.5; c.lineCap = 'round';
@@ -116,13 +128,18 @@ const Art = (() => {
       c.moveTo(-4.5, 11); c.quadraticCurveTo(-2, 13.5, 0, 10.5);
       c.moveTo(4.5, 11); c.quadraticCurveTo(2, 13.5, 0, 10.5); c.stroke();
     }
+    
     c.strokeStyle = P.whisk; c.lineWidth = 1.1;
-    for (const s of [-1, 1]) for (const dy of [-1, 3]) {
-      c.beginPath(); c.moveTo(s * 9, 8 + dy * 0.6); c.lineTo(s * 24, 6 + dy * 2.4); c.stroke();
+    for (const s of [-1, 1]) {
+      for (const dy of [-1, 3]) {
+        c.beginPath(); c.moveTo(s * 9, 8 + dy * 0.6); c.lineTo(s * 24, 6 + dy * 2.4); c.stroke();
+      }
     }
+    
     c.beginPath(); c.moveTo(-14, 12); c.quadraticCurveTo(0, 29, 14, 12);
     c.strokeStyle = OUT; c.lineWidth = 7; c.stroke();
     c.strokeStyle = '#9a6240'; c.lineWidth = 4.2; c.stroke();
+    
     if (P.tag === 'bell') {
       c.beginPath(); c.arc(0, 21.5, 4.6, 0, TAU); fillStroke(c, '#f4c542', OUT, 1.6);
       c.beginPath(); c.moveTo(-2.5, 22.8); c.lineTo(2.5, 22.8); c.strokeStyle = OUT; c.lineWidth = 1.1; c.stroke();
@@ -140,31 +157,38 @@ const Art = (() => {
     const sw = Math.sin(ph) * 0.62 * sp;
     const dark = P.body2 === P.body ? P.body : shade(P.body, -0.18);
     const hy = -25 - bob;
+    
     leg(c, P, -13, hy, -sw, 26, dark, P.chest && P.paw !== P.body ? shade(P.paw, -0.1) : dark);
     leg(c, P, 30, hy, sw, 26, dark, P.chest && P.paw !== P.body ? shade(P.paw, -0.1) : dark);
+    
     const wag = Math.sin(t * (sp > 0.1 ? 5 : 2.6) + o.seed) * (sp > 0.1 ? 6 : 10);
     c.lineCap = 'round';
     c.beginPath(); c.moveTo(-30, -36 - bob);
     c.bezierCurveTo(-52, -34 - bob, -64, -52 - bob + wag * 0.5, -56 + wag * 0.4, -78 - bob + wag * 0.3);
     c.strokeStyle = OUT; c.lineWidth = 12; c.stroke();
     c.strokeStyle = P.body; c.lineWidth = 7.5; c.stroke();
+    
     if (P.stripe) {
       c.strokeStyle = P.stripe; c.lineWidth = 7.5;
       c.beginPath(); c.moveTo(-57 + wag * 0.4, -70 - bob + wag * 0.3); c.lineTo(-56 + wag * 0.4, -78 - bob + wag * 0.3); c.stroke();
     }
+    
     c.beginPath(); c.ellipse(0, -34 - bob, 37, 21, 0, 0, TAU);
     fillStroke(c, P.body, OUT, 3);
+    
     if (P.chest) {
       c.beginPath(); c.ellipse(24, -29 - bob, 12, 13, 0, 0, TAU); c.fillStyle = P.chest; c.fill();
     } else {
       c.beginPath(); c.ellipse(-2, -26 - bob, 26, 9, 0, 0, TAU); c.fillStyle = P.body2; c.fill();
     }
+    
     if (P.stripe) {
       c.strokeStyle = P.stripe; c.lineWidth = 3.2; c.lineCap = 'round';
       for (const x of [-22, -10, 2, 14]) {
         c.beginPath(); c.moveTo(x, -53 - bob + Math.abs(x) * 0.04); c.quadraticCurveTo(x + 3, -46 - bob, x + 1, -40 - bob); c.stroke();
       }
     }
+    
     leg(c, P, -23, hy, sw, 26, P.body, P.paw);
     leg(c, P, 21, hy, -sw, 26, P.body, P.paw);
     head(c, P, 37, -57 - bob, 1, o);
@@ -174,19 +198,29 @@ const Art = (() => {
     const t = o.t;
     const br = Math.sin(t * 2) * 1.1;
     const wag = Math.sin(t * 2.4 + o.seed) * 6;
+    
     c.lineCap = 'round';
     c.beginPath(); c.moveTo(-20, -8);
     c.bezierCurveTo(-48, -2, -62, -12, -52 + wag * 0.3, -30 + wag * 0.4);
     c.strokeStyle = OUT; c.lineWidth = 12; c.stroke();
     c.strokeStyle = P.body; c.lineWidth = 7.5; c.stroke();
+    
     c.beginPath(); c.ellipse(-8, -19, 25, 19, 0, 0, TAU); fillStroke(c, P.body, OUT, 3);
     c.beginPath(); c.ellipse(8, -44 + br * 0.4, 23, 34, -0.12, 0, TAU); fillStroke(c, P.body, OUT, 3);
-    if (P.chest) { c.beginPath(); c.ellipse(15, -40, 10, 21, -0.1, 0, TAU); c.fillStyle = P.chest; c.fill(); }
-    else { c.beginPath(); c.ellipse(14, -38, 9, 19, -0.1, 0, TAU); c.fillStyle = P.body2; c.fill(); }
+    
+    if (P.chest) { 
+      c.beginPath(); c.ellipse(15, -40, 10, 21, -0.1, 0, TAU); c.fillStyle = P.chest; c.fill(); 
+    } else { 
+      c.beginPath(); c.ellipse(14, -38, 9, 19, -0.1, 0, TAU); c.fillStyle = P.body2; c.fill(); 
+    }
+    
     if (P.stripe) {
       c.strokeStyle = P.stripe; c.lineWidth = 3.2;
-      for (const y of [-58, -46, -34]) { c.beginPath(); c.moveTo(-14, y); c.quadraticCurveTo(-9, y + 2, -6, y + 7); c.stroke(); }
+      for (const y of [-58, -46, -34]) { 
+        c.beginPath(); c.moveTo(-14, y); c.quadraticCurveTo(-9, y + 2, -6, y + 7); c.stroke(); 
+      }
     }
+    
     leg(c, P, 10, -32, 0, 30, P.body, P.paw);
     leg(c, P, 25, -32, 0, 30, P.body, P.paw);
     head(c, P, 14, -86 + br, 1.08, o);
@@ -600,13 +634,14 @@ const Art = (() => {
       c.save(); c.translate(760, 460);
       rr(c, -50, -40, 100, 40, 4); fillStroke(c, '#222', OUT, 2);
       c.fillStyle = '#fff'; c.fillRect(-40, -30, 80, 10);
-      c.fillStyle = '#000'; for(let i=-35; i<40; i+=10) c.fillRect(i, -30, 4, 6);
+      c.fillStyle = '#000'; 
+      for(let i = -35; i < 40; i += 10) c.fillRect(i, -30, 4, 6);
       c.restore();
     },
     fireplace(c, t) {
       c.save(); c.translate(100, 400);
       rr(c, -40, -80, 80, 80, 8); fillStroke(c, '#777', OUT, 3);
-      c.fillStyle = '#ff7b00'; c.beginPath(); c.moveTo(-20, 0); c.quadraticCurveTo(0, -50 - Math.sin(t*10)*10, 20, 0); c.fill();
+      c.fillStyle = '#ff7b00'; c.beginPath(); c.moveTo(-20, 0); c.quadraticCurveTo(0, -50 - Math.sin(t * 10) * 10, 20, 0); c.fill();
       c.restore();
     },
     console(c) {
@@ -655,7 +690,7 @@ const Art = (() => {
     c.scale(npc.facing || 1, 1);
     sitPose(c, P, { t, seed: npc.seed || 0, blink: 0, happy: 0, meow: 0, walk: 0, phase: 0 });
     c.restore();
-    // Вопросик над головой
+    
     c.save();
     c.font = '800 22px sans-serif';
     c.textAlign = 'center'; c.textBaseline = 'middle';
